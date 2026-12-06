@@ -30,6 +30,6 @@ Some molecules can fit pockets in proteins because of their shape and orientatio
 
 ## Presentation
 
-Procedural cartoon dioramas use rounded geometry, soft directional lighting, three distinct palettes and reusable mesh primitives. Use the environment to communicate completion, with no permanent sidebars. Keep goals, the play area and controls in a single viewport on standard phone and desktop sizes. Scene art may change later while the gameplay anchors stay stable. The formal Tripo asset phase is paused.
+The cartoon dioramas use three palettes and soft directional lighting. Tripo Studio meshes form Lumi, each draggable lobe and the matching cups. The existing gameplay anchors stay stable across art changes. The environment communicates completion, and the goal, play area and controls fit a single viewport on standard phone and desktop sizes.
 
 The focus on a small, atmospheric puzzle scene and satisfying placement was informed by [LEGO Builder's Journey](https://www.lightbrick.com/builders-journey). The original project research included [Lifexio](https://lifexio.com/) and the [Tripo Vibe Gaming playbook](https://github.com/TripoGrowthLab/vibe-gaming-interactive-playbook).

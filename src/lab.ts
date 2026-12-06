@@ -18,7 +18,10 @@ export class Lab {
   private exact = new T.Quaternion();
   private readyPose = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 18);
   private pose = new T.Quaternion();
-  private lumi = lumiArt();
+  private lumi: ReturnType<typeof lumiArt>;
+  private lumiShadow = new T.Mesh(new T.PlaneGeometry(2.35, 1.65), new T.MeshBasicMaterial({
+    color: '#271e46', transparent: true, depthWrite: false, opacity: .27,
+  }));
   private reward = new T.Group();
   private particles = new T.Group();
   private world?: ReturnType<typeof worldArt>;
@@ -32,6 +35,7 @@ export class Lab {
   private flipped = false;
   private demoStart = 0;
   private solvedAt = 0;
+  private retryAt = 0;
   private compact = false;
   private lastFrame = 0;
   private reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,13 +53,15 @@ export class Lab {
     private onFlip: (flipped: boolean) => void,
     private art: GameArt,
   ) {
+    this.lumi = lumiArt(this.art.lumi);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.14;
+    this.renderer.toneMappingExposure = 1.07;
     const canvas = this.renderer.domElement;
     canvas.dataset.lobeMesh = this.art.lobe ? 'glb' : 'procedural';
     canvas.dataset.cupMesh = this.art.cup ? 'glb' : 'procedural';
+    canvas.dataset.lumiMesh = this.lumi.kind;
     canvas.setAttribute('aria-label', 'Lumi’s 3D world');
     canvas.setAttribute('aria-describedby', 'keyboard-help');
     canvas.tabIndex = 0;
@@ -71,7 +77,17 @@ export class Lab {
     key.position.set(-4, 7, 5);
     const fill = new T.DirectionalLight('#b7c7ff', 1.85);
     fill.position.set(5, 3, -3);
-    this.scene.add(key, fill, this.lumi.root, this.reward, this.particles);
+    const shadowImage = document.createElement('canvas');
+    shadowImage.width = shadowImage.height = 64;
+    const shadowInk = shadowImage.getContext('2d')!;
+    const falloff = shadowInk.createRadialGradient(32, 32, 3, 32, 32, 32);
+    falloff.addColorStop(0, '#ffffff');
+    falloff.addColorStop(1, '#ffffff00');
+    shadowInk.fillStyle = falloff;
+    shadowInk.fillRect(0, 0, 64, 64);
+    this.lumiShadow.material.map = new T.CanvasTexture(shadowImage);
+    this.lumiShadow.rotation.x = -Math.PI / 2;
+    this.scene.add(key, fill, this.lumi.root, this.lumiShadow, this.reward, this.particles);
     this.lumi.root.rotation.y = .14;
 
     const gold = new T.MeshStandardMaterial({
@@ -100,6 +116,7 @@ export class Lab {
     this.level = index;
     this.active = false;
     this.solvedAt = 0;
+    this.retryAt = 0;
     this.stage.classList.remove('magnetized', 'holding');
     this.reward.visible = this.particles.visible = false;
     this.stopDemo();
@@ -170,6 +187,7 @@ export class Lab {
     this.target.set(this.compact ? 1.28 : 2.05, 1.02, -.58);
     this.home.set(this.compact ? -.78 : -.76, 1.02, 1.95);
     this.lumi.root.position.set(this.compact ? -1.73 : -2.62, 1.03, -.76);
+    this.lumiShadow.position.set(this.lumi.root.position.x, .09, this.lumi.root.position.z);
     if (!this.station) return;
     this.pocket!.root.position.copy(this.target);
     if (this.world) removeArt(this.world.root);
@@ -185,6 +203,8 @@ export class Lab {
     const { clientWidth: width, clientHeight: height } = this.stage;
     if (!width || !height) return;
     const compact = width < 720;
+    const pixelRatio = Math.min(devicePixelRatio, compact ? 1.5 : 1.7);
+    if (pixelRatio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(pixelRatio);
     if (this.compact !== compact) {
       this.compact = compact;
       this.layout();
@@ -242,13 +262,22 @@ export class Lab {
     const reactionTime = reduced ? 1050 : now - this.solvedAt;
     const cue = this.active ? Math.min(1, reactionTime / 1050) : 0;
     const body = this.lumi.body;
-    body.position.y = reduced ? 0 : Math.sin(time * 2.25) * .075 + (this.active ? Math.sin(cue * Math.PI) * .44 : 0);
-    body.rotation.z = reduced ? 0 : Math.sin(time * 1.8) * .045;
-    this.lumi.crown.rotation.y = reduced ? 0 : Math.sin(time * 2.2) * .31;
-    this.lumi.wave.rotation.z = -.54 - cue * .9 + (reduced ? 0 : Math.sin(time * 4) * cue * .24);
-    this.lumi.eyes.scale.y = !reduced && time % 4.9 < .14 ? .15 : 1;
-    this.lumi.happy.visible = this.active;
-    this.lumi.custard.emissiveIntensity = this.active ? .21 : .07;
+    const bounce = this.active ? Math.sin(cue * Math.PI) : 0;
+    const retry = this.retryAt ? Math.max(0, 1 - (now - this.retryAt) / 540) : 0;
+    body.position.y = reduced ? 0 : .035 + Math.sin(time * 2.25) * .032 + bounce * .42;
+    body.rotation.x = reduced ? 0 : .13 * Math.sin(retry * Math.PI);
+    body.rotation.y = reduced ? 0 : .13 * Math.sin(time * 1.28) - (this.drag ? .20 : 0);
+    body.rotation.z = reduced ? 0 : Math.sin(time * 1.8) * .035 + .13 * bounce;
+    body.scale.set(1 - .045 * bounce, 1 + .075 * bounce, 1 - .045 * bounce);
+    this.lumiShadow.scale.setScalar(1 - .16 * bounce);
+    this.lumiShadow.material.opacity = .27 - bounce * .09;
+    if (this.lumi.kind === 'procedural') {
+      this.lumi.crown.rotation.y = reduced ? 0 : Math.sin(time * 2.2) * .31;
+      this.lumi.wave.rotation.z = -.54 - cue * .9 + (reduced ? 0 : Math.sin(time * 4) * cue * .24);
+      this.lumi.eyes.scale.y = !reduced && time % 4.9 < .14 ? .15 : 1;
+      this.lumi.happy.visible = this.active;
+      this.lumi.custard.emissiveIntensity = this.active ? .21 : .07;
+    }
 
     if (!this.demo.hidden) {
       const phase = reduced ? .51 : eased(((now - this.demoStart) % 2700 - 380) / 1750);
@@ -332,6 +361,7 @@ export class Lab {
       this.reward.visible = true;
       this.stopDemo();
     } else {
+      this.retryAt = performance.now();
       this.rawPosition.copy(this.home);
       this.pocket!.rim.emissiveIntensity = .2;
     }

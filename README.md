@@ -1,10 +1,23 @@
 # Molecule Makers
 
-Help Lumi find three sparks in a 3D cell adventure for children ages 6–8 and their grown-ups. This prototype uses procedural art and runs entirely in the browser.
+Help Lumi find three sparks in a 3D cell adventure for children ages 6–8 and their grown-ups. In each chapter, turn or choose a molecule and fit it into a protein pocket. The game runs entirely in the browser.
 
 [Play Molecule Makers](https://muyresfabert-bit.github.io/molecule-makers/) · [Product brief PDF](PRODUCT_BRIEF.pdf) · [Deployment workflow](.github/workflows/pages.yml)
 
 [Spark Garden](screenshots/spark-garden-desktop.png) · [Bubble Passage reward](screenshots/bubble-passage-reward.png) · [Signal Reef on a phone](screenshots/signal-reef-mobile.png)
+
+## Tripo Studio and Codex workflow
+
+1. We designed and tested the three puzzles with procedural shapes.
+2. The project owner generated Lumi, the molecule lobe and two cup candidates in Tripo Studio CN. The Studio balance dropped by 200 credits across those four files, as reported by the owner.
+3. Codex inspected the meshes, chose and reoriented the deeper cup, and simplified the three shipped GLBs locally with meshoptimizer. The puzzle pieces use the game's material colors and Lumi keeps its original color map at 1024 × 1024.
+4. We attached the assets to the existing puzzle anchors, reran the browser playthroughs and deployed the production build to GitHub Pages.
+
+| Shipped asset | Triangles | GLB size |
+| --- | ---: | ---: |
+| [Molecule lobe](src/art/molecule-lobe.glb) | 2,200 | 40.7 kB |
+| [Protein cup](src/art/protein-cup.glb) | 2,796 | 51.4 kB |
+| [Lumi](src/art/lumi.glb) | 12,998 | 417.1 kB |
 
 ## Run locally
 
@@ -47,9 +60,10 @@ To use an existing Microsoft Edge installation on Windows instead of downloading
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = 'msedge'
+$env:PLAYWRIGHT_REQUIRE_GLBS = '1'
 npm.cmd test
 ```
 
-Tests use the production build on port 4173 and cover desktop and emulated Pixel 7 play. See [PROJECT_PLAN.md](PROJECT_PLAN.md) for verification evidence and the status of the deferred Tripo phase.
+Tests use the production build on port 4173 and cover desktop and emulated Pixel 7 play. Set `PLAYWRIGHT_REQUIRE_GLBS=1` to require the imported art on every chapter. See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the asset audit and performance measurements.
 
 To check an active Pages deployment, set `PLAYWRIGHT_BASE_URL` to its play link and run `npx playwright test`.

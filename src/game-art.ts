@@ -1,18 +1,22 @@
-import { BufferGeometry, Mesh, Vector3 } from 'three';
+import { BufferGeometry, Group, Mesh, Vector3 } from 'three';
 
 export interface GameArt {
   lobe?: BufferGeometry;
   cup?: BufferGeometry;
+  lumi?: Group;
 }
 
-const models = import.meta.glob<string>('./art/*.glb', {
+const models = import.meta.glob<string>([
+  './art/molecule-lobe.glb', './art/protein-cup.glb', './art/lumi.glb',
+], {
   eager: true, import: 'default', query: '?url',
 });
 
 export async function loadGameArt(): Promise<GameArt> {
   const lobeUrl = models['./art/molecule-lobe.glb'];
   const cupUrl = models['./art/protein-cup.glb'];
-  if (!lobeUrl && !cupUrl) return {};
+  const lumiUrl = models['./art/lumi.glb'];
+  if (!lobeUrl && !cupUrl && !lumiUrl) return {};
   const [{ GLTFLoader }, { mergeGeometries }] = await Promise.all([
     import('three/addons/loaders/GLTFLoader.js'),
     import('three/addons/utils/BufferGeometryUtils.js'),
@@ -46,7 +50,7 @@ export async function loadGameArt(): Promise<GameArt> {
     const center = bounds.getCenter(new Vector3());
     if (cup) {
       geometry.translate(-center.x, -bounds.max.y, -center.z);
-      geometry.scale(2.24 / size.x, 1.03 / size.y, 2.24 / size.z);
+      geometry.scale(2.34 / size.x, 1.55 / size.y, 2.34 / size.z);
     } else {
       geometry.translate(-center.x, -center.y, -center.z);
       geometry.scale(2 / size.x, 2 / size.y, 2 / size.z);
@@ -56,11 +60,16 @@ export async function loadGameArt(): Promise<GameArt> {
     return geometry;
   }
 
-  const results = await Promise.allSettled([read(lobeUrl, false), read(cupUrl, true)]);
-  const [lobe, cup] = results.map((result) => {
+  function optional<T>(result: PromiseSettledResult<T>): T | undefined {
     if (result.status === 'fulfilled') return result.value;
     console.warn('A game model could not be loaded.', result.reason);
     return undefined;
-  });
-  return { lobe, cup };
+  }
+
+  const [lobe, cup, lumi] = await Promise.allSettled([
+    read(lobeUrl, false),
+    read(cupUrl, true),
+    lumiUrl ? loader.loadAsync(lumiUrl).then(({ scene }) => scene) : undefined,
+  ]);
+  return { lobe: optional(lobe), cup: optional(cup), lumi: optional(lumi) };
 }

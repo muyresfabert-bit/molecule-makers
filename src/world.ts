@@ -126,10 +126,24 @@ export function star(parent: T.Group, x: number, y: number, z: number, size: num
   return mesh;
 }
 
-export function lumiArt() {
+export function lumiArt(model?: T.Group) {
   const root = new T.Group();
   const body = new T.Group();
   root.add(body);
+  if (model) {
+    const bounds = new T.Box3().setFromObject(model);
+    const size = bounds.getSize(new T.Vector3());
+    if (!bounds.isEmpty() && size.y > 0) {
+      const center = bounds.getCenter(new T.Vector3());
+      const scale = 2.15 / size.y;
+      const framing = new T.Group();
+      framing.scale.setScalar(scale);
+      framing.position.set(-center.x * scale, -.95 - bounds.min.y * scale, -center.z * scale);
+      framing.add(model);
+      body.add(framing);
+      return { kind: 'glb' as const, root, body };
+    }
+  }
   const custard = new T.MeshStandardMaterial({
     color: '#ffc34e', roughness: .31, emissive: '#ff9b41', emissiveIntensity: .07,
   });
@@ -162,7 +176,7 @@ export function lumiArt() {
   const happy = orb(body, eye, 0, -.192, .84, .155, .104, .064);
   orb(body, custard, 0, .89, 0, .10, .25, .10);
   const crown = star(body, 0, 1.19, -.04, .25, color('#fff4a2', .24));
-  return { root, body, eyes, happy, crown, wave, custard };
+  return { kind: 'procedural' as const, root, body, eyes, happy, crown, wave, custard };
 }
 
 const themes = [

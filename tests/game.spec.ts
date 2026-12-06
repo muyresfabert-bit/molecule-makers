@@ -34,16 +34,21 @@ async function drag(page: Page, touch: boolean, progress = 1, fromId = 'piece-an
   }
 }
 
+async function expectGameArt(page: Page) {
+  if (process.env.PLAYWRIGHT_REQUIRE_GLBS === '1') {
+    const scene = page.locator('canvas');
+    await expect(scene).toHaveAttribute('data-lobe-mesh', 'glb');
+    await expect(scene).toHaveAttribute('data-cup-mesh', 'glb');
+    await expect(scene).toHaveAttribute('data-lumi-mesh', 'glb');
+  }
+}
+
 test('a visible demonstration leads to a magnetic fit off the exact pocket center', async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   expect((await page.goto('./'))?.ok()).toBeTruthy();
   await expect(page.getByRole('heading', { name: 'Spark Garden' })).toBeVisible();
-  if (process.env.PLAYWRIGHT_REQUIRE_GLBS === '1') {
-    const scene = page.locator('canvas');
-    await expect(scene).toHaveAttribute('data-lobe-mesh', 'glb');
-    await expect(scene).toHaveAttribute('data-cup-mesh', 'glb');
-  }
+  await expectGameArt(page);
   await expect(page.getByTestId('drag-demo')).toBeVisible();
   await drag(page, isMobile, .48);
   await expect(page.getByRole('status')).toContainText('closer');
@@ -64,6 +69,7 @@ test('turns and shape choices remain necessary; all three rewards and replay wor
   await drag(page, isMobile);
   await press('Next stop');
   await expect(page.getByRole('heading', { name: 'Bubble Passage' })).toBeVisible();
+  await expectGameArt(page);
   await drag(page, isMobile, .84);
   await expect(page.getByRole('status')).toContainText('other way');
   await drag(page, isMobile);
@@ -75,6 +81,7 @@ test('turns and shape choices remain necessary; all three rewards and replay wor
   await expect(page.getByRole('heading', { name: 'The gate is open!' })).toBeVisible();
   await press('Next stop');
   await expect(page.getByRole('heading', { name: 'Signal Reef' })).toBeVisible();
+  await expectGameArt(page);
   await drag(page, isMobile);
   await expect(page.getByRole('status')).toContainText('different shape');
   await press('Orbit Sprout');
