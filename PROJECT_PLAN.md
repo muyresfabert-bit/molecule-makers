@@ -7,7 +7,7 @@
 - [x] Simplify Lumi, retain the mapped original colors, and animate the imported character with idle motion, match feedback and a celebration jump.
 - [x] Check desktop and phone-emulation screenshots. Refresh the English HTML and one-page A4 PDF.
 - [x] Build the Pages package and verify the strict GLB playthrough locally.
-- [ ] Verify the final deployment and the live strict GLB playthrough.
+- [x] Verify the final deployment and the live strict GLB playthrough.
 
 The project owner supplied four Tripo Studio CN exports and reported a balance drop from 600 to 400 Studio credits. Model versions, task IDs and individual job charges were not supplied. Local optimization and integration used 0 additional Tripo credits.
 
@@ -33,11 +33,11 @@ Local Pages production build, Windows Edge headless, Intel Iris Xe renderer, idl
 
 The renderer targets roughly 30 submissions per second. Local GLB fetches took 2.6?3.6 ms per file. These timings do not represent physical phone performance or public network latency. No raw-mesh browser benchmark was run. Actual phone testing, Safari and child usability sessions remain open.
 
-The production Playwright suite in strict GLB mode covers dragging and snapping, wrong orientation and decoy rejection, three chapter rewards, touch, Together mode, replay and the desktop keyboard path. The two browser profiles check the imported lobe, cup and Lumi in all three chapters.
+The production Playwright suite in strict GLB mode passed seven tests locally and seven on the deployed site. The desktop-only keyboard check was skipped in the mobile project. Both profiles verified the imported lobe, cup and Lumi across the three chapters, including assisted snaps, wrong fits, Together mode and replay. The initial online pass exposed an async startup race in the test. The game now shows a loading message and enables settings after it is ready. The corrected tests wait for the scene to load and use touch input on mobile.
 
 ## GitHub Pages release
 
-Keep the existing \`main\` workflow and \`/molecule-makers/\` Vite base. Publish only the optimized files in \`src/art/\`. The prior live release is available at [Molecule Makers on GitHub Pages](https://muyresfabert-bit.github.io/molecule-makers/).
+The existing `main` workflow published commit `4ba9ba7` using the /molecule-makers/ Vite base. [Pages deployment](https://github.com/muyresfabert-bit/molecule-makers/actions/runs/47624276415). The live game and product brief load successfully. Each of the three live GLBs returned HTTP 200 and matched the local release file SHA-256. The GitHub PDF matches the verified one-page A4 export.
 
 ## Gameplay redesign and UX optimization
 

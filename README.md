@@ -2,7 +2,7 @@
 
 Help Lumi find three sparks in a 3D cell adventure for children ages 6–8 and their grown-ups. In each chapter, turn or choose a molecule and fit it into a protein pocket. The game runs entirely in the browser.
 
-[Play Molecule Makers](https://muyresfabert-bit.github.io/molecule-makers/) · [Product brief PDF](PRODUCT_BRIEF.pdf) · [Deployment workflow](.github/workflows/pages.yml)
+[Play Molecule Makers](https://muyresfabert-bit.github.io/molecule-makers/) · [Product brief HTML](https://muyresfabert-bit.github.io/molecule-makers/PRODUCT_BRIEF.html) · [Product brief PDF](PRODUCT_BRIEF.pdf) · [Deployment workflow](.github/workflows/pages.yml)
 
 [Spark Garden](screenshots/spark-garden-desktop.png) · [Bubble Passage reward](screenshots/bubble-passage-reward.png) · [Signal Reef on a phone](screenshots/signal-reef-mobile.png)
 
