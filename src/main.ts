@@ -1,5 +1,6 @@
 ﻿import { Lab } from './lab';
 import { stations, type Fit, type Molecule } from './puzzles';
+import { loadGameArt } from './game-art';
 import './style.css';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -83,7 +84,7 @@ try {
     if (turned && !won) feedback.textContent = 'Now drag it to the pocket.';
     if (!turned && !won && attempts) feedback.textContent = 'Compare the raised bumps.';
     if (turned) chime([445, 540], .07);
-  });
+  }, await loadGameArt());
 } catch (error) {
   if (!(error instanceof Error) || !/WebGL/i.test(error.message)) throw error;
   stage.querySelector<HTMLElement>('.webgl-message')!.hidden = false;
@@ -152,7 +153,9 @@ function updateTrail(complete: number) {
 
 function updateClue() {
   clue.hidden = !coPlay || finished;
-  clue.textContent = 'Together · ' + (won ? stations[level].question : stations[level].clue);
+  clue.textContent = won
+    ? 'Ask together · ' + stations[level].question
+    : 'Grown-up clue · ' + stations[level].clue;
 }
 
 function onFit(fit: Fit) {

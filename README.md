@@ -2,7 +2,7 @@
 
 Help Lumi find three sparks in a 3D cell adventure for children ages 6–8 and their grown-ups. This prototype uses procedural art and runs entirely in the browser.
 
-[Planned Pages play link](https://muyresfabert-bit.github.io/molecule-makers/) · [Deployment workflow](.github/workflows/pages.yml)
+[Play Molecule Makers](https://muyresfabert-bit.github.io/molecule-makers/) · [Product brief PDF](PRODUCT_BRIEF.pdf) · [Deployment workflow](.github/workflows/pages.yml)
 
 [Spark Garden](screenshots/spark-garden-desktop.png) · [Bubble Passage reward](screenshots/bubble-passage-reward.png) · [Signal Reef on a phone](screenshots/signal-reef-mobile.png)
 

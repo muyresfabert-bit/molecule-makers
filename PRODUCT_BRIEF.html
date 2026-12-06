@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Molecule Makers — Product Brief</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9e5ee; color: #241a37; font: 10.8pt/1.43 "Trebuchet MS", Arial, sans-serif; }
+    .sheet { width: min(100%, 210mm); min-height: 297mm; margin: auto; padding: 12mm 14mm 11mm; background: #faf7f3; }
+    .topline, .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topline { padding-bottom: 4mm; border-bottom: 1px solid #c9b9d5; color: #5d416e; font-size: 8.9pt; font-weight: 700; }
+    .brand, .age { display: inline-flex; align-items: center; gap: 2mm; }
+    .spark { color: #60379a; font-size: 15pt; line-height: 1; }
+    h1 { margin: 5mm 0 2mm; font: 700 41pt/.98 Georgia, serif; letter-spacing: -.055em; }
+    .deck { margin: 0 0 5mm; max-width: 153mm; color: #51405d; font-size: 12.1pt; line-height: 1.35; }
+    .scenes { display: grid; grid-template-columns: 2.7fr 1fr; gap: 3mm; margin: 0; }
+    figure { margin: 0; min-width: 0; }
+    figure img { display: block; width: 100%; height: 79mm; object-fit: contain; border-radius: 3mm; background: #211740; }
+    figcaption { margin-top: 1.6mm; color: #574165; font-size: 8.4pt; line-height: 1.25; }
+    .answers { display: grid; gap: 0; margin-top: 5mm; }
+    .answer { display: grid; grid-template-columns: minmax(0, 53mm) 1fr; gap: 5mm; padding: 3.3mm 0; border-top: 1px solid #d6cadf; }
+    .answer h2 { margin: 0; color: #47256d; font: 700 13.8pt/1.12 Georgia, serif; letter-spacing: -.025em; }
+    .answer p { margin: 0; }
+    .model-note { margin: 3mm 0 4mm; padding: 2.6mm 3.5mm; border-radius: 2mm; background: #efe6f5; color: #49345d; font-size: 9.5pt; }
+    .foot { border-top: 1px solid #c9b9d5; padding-top: 3mm; font-size: 8.8pt; }
+    a { color: #47256d; text-underline-offset: 2px; font-weight: 700; }
+    @media (max-width: 590px) {
+      .sheet { min-height: 0; padding: 20px; }
+      h1 { font-size: clamp(26pt, 8vw, 41pt); }
+      .scenes img { height: clamp(128px, 46vw, 237px); }
+      .answer { grid-template-columns: 1fr; gap: 2mm; }
+    }
+    @media print {
+      body { background: #faf7f3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sheet { margin: 0; }
+      .scenes, .answer, .foot { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="topline">
+      <span class="brand"><span class="spark" aria-hidden="true">✦</span> VAST · Game design submission</span>
+      <span class="age">Browser game · Ages 6–8</span>
+    </div>
+    <h1>Molecule Makers</h1>
+    <p class="deck">Help Lumi wake a tiny cell world by finding which shapes fit. Three short puzzles turn a simple idea from biology into something children can see and move.</p>
+    <div class="scenes">
+      <figure class="garden">
+        <img src="./screenshots/spark-garden-desktop.png" alt="Lumi beside a garden pocket as the drag guide leads from the molecule to the cups.">
+        <figcaption>Spark Garden · Follow the guide, then try a fit.</figcaption>
+      </figure>
+      <figure class="reef">
+        <img src="./screenshots/signal-reef-mobile.png" alt="Signal Reef on a phone, with three gold shapes, a Flip button and the grown-up clue.">
+        <figcaption>Signal Reef · Together mode on a phone.</figcaption>
+      </figure>
+    </div>
+    <div class="answers">
+      <section class="answer">
+        <h2>Why does it suit ages 6–8?</h2>
+        <p>A moving hand shows the first action before children need to read. The game introduces one idea at a time: drag, flip, then choose. Near fits snap into place. A miss brings a short hint and another try, with no timer or lost progress.</p>
+      </section>
+      <section class="answer">
+        <h2>What does 3D add?</h2>
+        <p>Two pieces can have similar outlines while their bumps sit at different heights. Children compare the piece with the ghost shape over the pocket and flip it to see what changes. The game tests the positions and sizes of the bumps in three dimensions.</p>
+      </section>
+      <section class="answer">
+        <h2>How do families play together?</h2>
+        <p>In Together mode, the grown-up reads one clue and asks the child to predict the fit. The child chooses, turns and places the piece. After a match, one short question invites them to explain what helped.</p>
+      </section>
+    </div>
+    <p class="model-note"><strong>The science idea.</strong> The shape and orientation of a molecule can affect how it fits a protein. Lumi’s cups and glowing rewards are a simplified teaching model.</p>
+    <footer class="foot">
+      <a href="https://muyresfabert-bit.github.io/molecule-makers/">Play Molecule Makers</a>
+      <a href="https://github.com/muyresfabert-bit/molecule-makers">View source on GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>

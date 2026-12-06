@@ -39,6 +39,11 @@ test('a visible demonstration leads to a magnetic fit off the exact pocket cente
   page.on('pageerror', (error) => errors.push(error.message));
   expect((await page.goto('./'))?.ok()).toBeTruthy();
   await expect(page.getByRole('heading', { name: 'Spark Garden' })).toBeVisible();
+  if (process.env.PLAYWRIGHT_REQUIRE_GLBS === '1') {
+    const scene = page.locator('canvas');
+    await expect(scene).toHaveAttribute('data-lobe-mesh', 'glb');
+    await expect(scene).toHaveAttribute('data-cup-mesh', 'glb');
+  }
   await expect(page.getByTestId('drag-demo')).toBeVisible();
   await drag(page, isMobile, .48);
   await expect(page.getByRole('status')).toContainText('closer');
@@ -92,6 +97,7 @@ test('both play modes and the complete puzzle surface fit one screen', async ({ 
   await expect(together).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('grownup-clue')).toBeHidden();
   await together.click();
+  await expect(page.getByTestId('grownup-clue')).toContainText('Grown-up clue');
   await expect(page.getByTestId('grownup-clue')).toContainText('big bump');
   expect(await page.evaluate(() => ({
     height: document.documentElement.scrollHeight,
@@ -99,6 +105,7 @@ test('both play modes and the complete puzzle surface fit one screen', async ({ 
     overflow: document.documentElement.scrollWidth > innerWidth,
   }))).toEqual({ height: page.viewportSize()!.height, viewport: page.viewportSize()!.height, overflow: false });
   await drag(page, isMobile);
+  await expect(page.getByTestId('grownup-clue')).toContainText('Ask together');
   await expect(page.getByTestId('grownup-clue')).toContainText('What else fits');
   await together.click();
   await expect(page.getByTestId('grownup-clue')).toBeHidden();

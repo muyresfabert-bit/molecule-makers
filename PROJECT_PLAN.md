@@ -1,17 +1,30 @@
 # Molecule Makers project plan
 
+## Final VAST submission
+
+- [ ] Confirm the CN Tripo account and obtain approval for the 20-credit H3.1 pilot.
+- [ ] Generate one untextured lobe and one open cup as GLBs. Record prompts, model version, Task IDs, and actual credits. Validate silhouette, opening, and scale.
+- [ ] Use the lobe in the draggable pieces and the cup on the matching anchors. Confirm the imported meshes load on every level and still support drag, snapping and incorrect-fit feedback.
+- [x] Refined first-chapter onboarding with a moving practice piece and labeled the grown-up's clue and post-fit question.
+- [ ] Capture the final game, then export and inspect one English A4 product sheet. State the intended audience and mechanics without claiming sessions with children.
+- [ ] Build and test, publish the release and recheck the actual GitHub Pages URL and assets.
+
+Two dry-runs returned GLB output and estimated 10 credits per model. Both requests use `tripo-v3.1` (`v3.1-20260211`), `texture=false`, `pbr=false`, with one candidate per prompt. New jobs and reruns require approval.
+
+The loader and puzzle mesh integration are ready for the two approved files. `PLAYWRIGHT_REQUIRE_GLBS=1` checks that the running game uses both imported meshes. The current product sheet uses screenshots captured from the playable prototype. Captures will be refreshed after the approved GLBs are integrated. The CN authorization and budget were pending at the time of the last check. No Task ID or charge exists for either dry-run.
+
 ## GitHub Pages release
 
 - [x] Recovered Windows terminal and workspace content access. The existing `main` branch had no commits or staged files.
 - [x] Prepared the GitHub Actions workflow and the Vite Pages build under `/molecule-makers/`.
 - [x] Checked the 23 release files against an explicit allowlist and common secret patterns. Verified ignore rules for local Tripo data, caches, credentials and build output.
 - [x] Validated the Pages-mode build at the local subdirectory URL. HTML, JavaScript and CSS returned HTTP 200. Playwright passed seven tests in both the normal local suite and the Pages-mode preview run, with the desktop-only keyboard test skipped in the mobile project.
-- [ ] Publish the reviewed release under `muyresfabert-bit` and enable GitHub Actions as the Pages source.
+- [x] Published the initial release under `muyresfabert-bit` and enabled Pages. The repository is public and tracks `main`; the live homepage returned HTTP 200.
 - [ ] Confirm the online HTML, JS and CSS load from the project URL and run the desktop and mobile game checks online.
 
 Target deployment is [Molecule Makers on GitHub Pages](https://muyresfabert-bit.github.io/molecule-makers/). The Tripo asset phase stays paused during this release.
 
-Publication is pending refreshed GitHub CLI authentication. The existing login returned HTTP 401 and the sandbox could not reach the GitHub device authorization endpoint. The sandbox also denied updates to the local Git index and config.
+The sandbox still rejects writes to the local Git index and the local GitHub CLI login returns HTTP 401. The authenticated GitHub connector can read the published repository.
 
 ## Gameplay redesign and UX optimization
 

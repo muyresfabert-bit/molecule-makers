@@ -39,7 +39,7 @@ export function removeArt(root: T.Group) {
   const geometries = new Set<T.BufferGeometry>();
   root.traverse((item) => {
     if (!(item instanceof T.Mesh)) return;
-    if (item.geometry !== sphere && item.geometry !== rod) geometries.add(item.geometry);
+    if (item.geometry !== sphere && item.geometry !== rod && !item.geometry.userData.gameArt) geometries.add(item.geometry);
     materials.add(item.material);
   });
   for (const material of materials) material.dispose();
@@ -47,7 +47,11 @@ export function removeArt(root: T.Group) {
   root.removeFromParent();
 }
 
-export function moleculeArt(molecule: Pick<Molecule, 'lobes' | 'color'>, preview = false) {
+export function moleculeArt(
+  molecule: Pick<Molecule, 'lobes' | 'color'>,
+  preview = false,
+  lobeGeometry?: T.BufferGeometry,
+) {
   const group = new T.Group();
   const pigment = new T.Color(molecule.color);
   const joints = preview
@@ -58,33 +62,46 @@ export function moleculeArt(molecule: Pick<Molecule, 'lobes' | 'color'>, preview
     const point = new T.Vector3().fromArray(lobe.point);
     const tint = pigment.clone().lerp(new T.Color('#fff5eb'), index * .15);
     const surface = preview ? joints : color(tint, .25);
-    orb(group, surface, ...lobe.point, lobe.radius);
+    if (!lobeGeometry) {
+      orb(group, surface, ...lobe.point, lobe.radius);
+    } else {
+      const bead = new T.Mesh(lobeGeometry, surface);
+      bead.position.copy(point);
+      bead.scale.setScalar(lobe.radius);
+      group.add(bead);
+    }
     if (index) link(group, center, point, joints);
   }
   return group;
 }
 
-export function pocketArt(lobes: Lobe[], hue: string) {
+export function pocketArt(lobes: Lobe[], hue: string, cupGeometry?: T.BufferGeometry, lobeGeometry?: T.BufferGeometry) {
   const root = new T.Group();
   const shell = color(hue);
   const well = color('#263264');
   const rim = new T.MeshStandardMaterial({ color: '#b8ffe2', emissive: '#49cfb9', emissiveIntensity: .2 });
   for (const { point: [x, y, z], radius } of lobes) {
     const floor = -.78;
-    const cup = new T.Mesh(new T.SphereGeometry(radius * 1.13, 32, 16, 0, 2 * Math.PI, Math.PI / 2), shell);
+    const cup = cupGeometry
+      ? new T.Mesh(cupGeometry, shell)
+      : new T.Mesh(new T.SphereGeometry(radius * 1.13, 32, 16, 0, 2 * Math.PI, Math.PI / 2), shell);
     cup.position.set(x, y, z);
     root.add(cup);
-    const inner = new T.Mesh(
-      new T.SphereGeometry(radius * .99, 30, 14, 0, 2 * Math.PI, Math.PI / 2),
-      well,
-    );
-    inner.material.side = T.BackSide;
-    inner.position.copy(cup.position);
-    root.add(inner);
+    if (cupGeometry) {
+      cup.scale.setScalar(radius);
+    } else {
+      const inner = new T.Mesh(
+        new T.SphereGeometry(radius * .99, 30, 14, 0, 2 * Math.PI, Math.PI / 2),
+        well,
+      );
+      inner.material.side = T.BackSide;
+      inner.position.copy(cup.position);
+      root.add(inner);
+    }
     band(root, radius * 1.06, .043, rim).position.copy(cup.position);
     link(root, new T.Vector3(x, floor, z), new T.Vector3(x, y - radius * .73, z), shell, 1.55);
   }
-  const ghost = moleculeArt({ lobes, color: '#d6fffd' }, true);
+  const ghost = moleculeArt({ lobes, color: '#d6fffd' }, true, lobeGeometry);
   root.add(ghost);
   return { root, ghost, rim };
 }

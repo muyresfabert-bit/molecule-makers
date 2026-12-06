@@ -1,5 +1,6 @@
 ﻿import * as T from 'three';
 import { assistedFit, type Fit, type Molecule, type Station } from './puzzles';
+import type { GameArt } from './game-art';
 import { lumiArt, moleculeArt, pocketArt, removeArt, star, worldArt } from './world';
 
 type Move = { from: T.Vector3; rotation: T.Quaternion; start: number; duration: number };
@@ -23,6 +24,7 @@ export class Lab {
   private world?: ReturnType<typeof worldArt>;
   private pocket?: ReturnType<typeof pocketArt>;
   private piece?: T.Group;
+  private practicePiece?: T.Group;
   private station?: Station;
   private molecule?: Molecule;
   private level = 0;
@@ -45,12 +47,15 @@ export class Lab {
     private stage: HTMLElement,
     private onFit: (fit: Fit) => void,
     private onFlip: (flipped: boolean) => void,
+    private art: GameArt,
   ) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.14;
     const canvas = this.renderer.domElement;
+    canvas.dataset.lobeMesh = this.art.lobe ? 'glb' : 'procedural';
+    canvas.dataset.cupMesh = this.art.cup ? 'glb' : 'procedural';
     canvas.setAttribute('aria-label', 'Lumi’s 3D world');
     canvas.setAttribute('aria-describedby', 'keyboard-help');
     canvas.tabIndex = 0;
@@ -98,8 +103,10 @@ export class Lab {
     this.stage.classList.remove('magnetized', 'holding');
     this.reward.visible = this.particles.visible = false;
     this.stopDemo();
+    if (this.practicePiece) removeArt(this.practicePiece);
+    this.practicePiece = undefined;
     if (this.pocket) removeArt(this.pocket.root);
-    this.pocket = pocketArt(station.pocket, ['#4bb8a6', '#459eac', '#8859be'][index]);
+    this.pocket = pocketArt(station.pocket, ['#4bb8a6', '#459eac', '#8859be'][index], this.art.cup, this.art.lobe);
     this.scene.add(this.pocket.root);
     this.layout();
     this.select(station.molecules[0]);
@@ -112,7 +119,7 @@ export class Lab {
     this.releasePointer();
     if (this.piece) removeArt(this.piece);
     this.molecule = molecule;
-    this.piece = moleculeArt(molecule);
+    this.piece = moleculeArt(molecule, false, this.art.lobe);
     this.flipped = false;
     this.pose.copy(this.station.axis ? this.station.start : this.readyPose);
     this.rawPosition.copy(this.home);
@@ -133,6 +140,11 @@ export class Lab {
   }
 
   showDemo() {
+    if (!this.molecule || this.active || this.drag) return;
+    if (!this.practicePiece) {
+      this.practicePiece = moleculeArt(this.molecule, true, this.art.lobe);
+      this.scene.add(this.practicePiece);
+    }
     this.demo.hidden = false;
     this.trail.hidden = false;
     this.demoStart = performance.now();
@@ -142,6 +154,7 @@ export class Lab {
   private stopDemo() {
     this.demo.hidden = true;
     this.trail.hidden = true;
+    if (this.practicePiece) this.practicePiece.visible = false;
   }
 
   private releasePointer() {
@@ -243,6 +256,11 @@ export class Lab {
       this.pin(this.demo, point);
       const fade = !reduced && (now - this.demoStart) % 2700 > 2270;
       this.demo.classList.toggle('fading', fade);
+      if (this.practicePiece) {
+        this.practicePiece.position.copy(point);
+        this.practicePiece.quaternion.copy(this.readyPose).slerp(this.exact, phase);
+        this.practicePiece.visible = !reduced && !fade && phase > .08 && phase < .95;
+      }
     }
 
     if (this.move) {
