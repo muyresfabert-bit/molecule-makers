@@ -1,6 +1,7 @@
 ﻿import { expect, test, type Page } from '@playwright/test';
 
 async function drag(page: Page, touch: boolean, progress = 1, fromId = 'piece-anchor', toId = 'pocket-anchor') {
+  await expect(page.locator('canvas')).toBeVisible();
   await expect.poll(async () => {
     const piece = (await page.getByTestId(fromId).boundingBox())!;
     const home = (await page.getByTestId('home-anchor').boundingBox())!;
@@ -62,6 +63,7 @@ test('a visible demonstration leads to a magnetic fit off the exact pocket cente
 
 test('turns and shape choices remain necessary; all three rewards and replay work', async ({ page, isMobile }) => {
   await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Spark Garden' })).toBeVisible();
   const press = async (name: string) => {
     const button = page.getByRole('button', { name, exact: true });
     await (isMobile ? button.tap() : button.click());
@@ -100,10 +102,11 @@ test('turns and shape choices remain necessary; all three rewards and replay wor
 test('both play modes and the complete puzzle surface fit one screen', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Spark Garden' })).toBeVisible();
   const together = page.getByRole('button', { name: 'Play together' });
   await expect(together).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('grownup-clue')).toBeHidden();
-  await together.click();
+  await (isMobile ? together.tap() : together.click());
   await expect(page.getByTestId('grownup-clue')).toContainText('Grown-up clue');
   await expect(page.getByTestId('grownup-clue')).toContainText('big bump');
   expect(await page.evaluate(() => ({
@@ -114,7 +117,9 @@ test('both play modes and the complete puzzle surface fit one screen', async ({ 
   await drag(page, isMobile);
   await expect(page.getByTestId('grownup-clue')).toContainText('Ask together');
   await expect(page.getByTestId('grownup-clue')).toContainText('What else fits');
-  await together.click();
+  await expect(together).toHaveAttribute('aria-pressed', 'true');
+  await (isMobile ? together.tap() : together.click());
+  await expect(together).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('grownup-clue')).toBeHidden();
   await page.getByRole('button', { name: 'About this world' }).click();
   await expect(page.getByRole('dialog')).toContainText('simplified model');

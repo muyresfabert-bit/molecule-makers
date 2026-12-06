@@ -5,19 +5,19 @@ import './style.css';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = [
-  '<main class="game" data-chapter="0">',
+  '<main class="game" data-chapter="0" aria-busy="true">',
   '  <header class="hud">',
   '    <div class="brand"><span class="brand-spark" aria-hidden="true">✦</span><span>Molecule<br>Makers</span></div>',
   '    <ol class="trail" aria-label="Adventure progress"></ol>',
   '    <nav class="tools" aria-label="Game settings">',
-  '      <button type="button" id="together" aria-label="Play together" aria-pressed="false"><span aria-hidden="true">♡</span><b>Together</b></button>',
-  '      <button type="button" id="sound" aria-label="Sound" aria-pressed="true"><span aria-hidden="true">♪</span></button>',
-  '      <button type="button" id="about" aria-label="About this world">?</button>',
+  '      <button type="button" id="together" aria-label="Play together" aria-pressed="false" disabled><span aria-hidden="true">♡</span><b>Together</b></button>',
+  '      <button type="button" id="sound" aria-label="Sound" aria-pressed="true" disabled><span aria-hidden="true">♪</span></button>',
+  '      <button type="button" id="about" aria-label="About this world" disabled>?</button>',
   '    </nav>',
   '  </header>',
   '  <section class="mission" aria-labelledby="chapter-title">',
-  '    <h1 id="chapter-title" tabindex="-1"></h1>',
-  '    <p id="story"></p>',
+  '    <h1 id="chapter-title" tabindex="-1">Molecule Makers</h1>',
+  '    <p id="story">Waking up Lumi…</p>',
   '  </section>',
   '  <div class="scene">',
   '    <span class="anchor" data-testid="piece-anchor"></span>',
@@ -32,7 +32,7 @@ app.innerHTML = [
   '    <p id="feedback" role="status"></p>',
   '    <div class="actions">',
   '      <div id="choices" aria-label="Choose a shape"></div>',
-  '      <button type="button" class="action" id="watch"><span aria-hidden="true">▶</span> Show me</button>',
+  '      <button type="button" class="action" id="watch" hidden><span aria-hidden="true">▶</span> Show me</button>',
   '      <button type="button" class="action flip" id="flip" hidden><span aria-hidden="true">↶</span> Flip</button>',
   '      <button type="button" class="action next" id="advance" hidden>Next stop</button>',
   '    </div>',
@@ -276,3 +276,5 @@ advance.addEventListener('click', () => {
 });
 
 load(0, false);
+[together, sound, byId<HTMLButtonElement>('about')].forEach((button) => { button.disabled = false; });
+game.removeAttribute('aria-busy');
